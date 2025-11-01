@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f5f5f5"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Upload Supplier Bill"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:gravity="center"
+            android:layout_marginBottom="16dp" />
+
+        <ImageView
+            android:id="@+id/iv_bill_image"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:scaleType="centerInside"
+            android:background="#fff"
+            android:layout_marginBottom="12dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <Button
+                android:id="@+id/btn_pick_image"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="📷 Image"
+                android:layout_marginEnd="4dp"
+                android:background="#0066cc"
+                android:textColor="#ffffff"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_pick_pdf"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="📄 PDF"
+                android:layout_marginEnd="4dp"
+                android:background="#dc3545"
+                android:textColor="#ffffff"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_camera_scan"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="📹 Camera"
+                android:background="#17a2b8"
+                android:textColor="#ffffff"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Add Items Manually"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/et_part_name"
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:hint="Part Name"
+            android:textColorHint="@color/black"
+            android:padding="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="#fff"
+            android:textColor="#000000" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <EditText
+                android:id="@+id/et_quantity"
+                android:layout_width="0dp"
+                android:layout_height="45dp"
+                android:layout_weight="1"
+                android:hint="Qty"
+                android:textColorHint="@color/black"
+                android:inputType="number"
+                android:padding="10dp"
+                android:layout_marginEnd="4dp"
+                android:background="#fff"
+                android:textColor="#000000" />
+
+            <EditText
+                android:id="@+id/et_cost_price"
+                android:layout_width="0dp"
+                android:layout_height="45dp"
+                android:layout_weight="1"
+                android:hint="Cost Price"
+                android:textColorHint="@color/black"
+                android:inputType="numberDecimal"
+                android:padding="10dp"
+                android:background="#fff"
+                android:textColor="#000000" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_add_item"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Add Item"
+            android:textSize="14sp"
+            android:padding="10dp"
+            android:layout_marginBottom="12dp"
+            android:background="#28a745"
+            android:textColor="#ffffff" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Items to Upload"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_upload_bill_items"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/et_brand"
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:textColorHint="@color/black"
+            android:hint="Brand (auto-filled from bill)"
+            android:padding="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="#fff"
+            android:textColor="#000000"
+            android:enabled="false" />
+
+        <EditText
+            android:id="@+id/et_category"
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:hint="Category (auto-filled from bill)"
+            android:padding="10dp"
+            android:layout_marginBottom="12dp"
+            android:textColorHint="@color/black"
+            android:background="#fff"
+            android:textColor="#000000"
+            android:enabled="false" />
+
+        <TextView
+            android:id="@+id/tv_bill_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ready to upload"
+            android:textSize="14sp"
+            android:textColor="#666666"
+            android:padding="8dp"
+            android:layout_marginBottom="12dp" />
+
+        <Button
+            android:id="@+id/btn_process_bill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✓ Process &amp; Update Inventory"
+            android:textSize="16sp"
+            android:padding="14dp"
+            android:background="#ff9800"
+            android:textColor="#ffffff" />
+
+    </LinearLayout>
+
+</ScrollView>

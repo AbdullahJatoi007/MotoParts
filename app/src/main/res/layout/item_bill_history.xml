@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#ffffff"
+    android:layout_marginBottom="8dp">
+
+    <TextView
+        android:id="@+id/tv_bill_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Date: 01-11-2025 10:30:00"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#000000" />
+
+    <TextView
+        android:id="@+id/tv_bill_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Bill: Bill_1234567890"
+        android:textSize="12sp"
+        android:textColor="#666666"
+        android:layout_marginTop="4dp" />
+
+    <TextView
+        android:id="@+id/tv_total_items"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total Items: 15"
+        android:textSize="12sp"
+        android:textColor="#666666"
+        android:layout_marginTop="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/tv_updated_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="✓ Updated: 10"
+            android:textSize="11sp"
+            android:textColor="#28a745"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_created_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="+ Created: 5"
+            android:textSize="11sp"
+            android:textColor="#ff9800"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#e0e0e0"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>

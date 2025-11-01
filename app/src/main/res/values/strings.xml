@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">MotoParts</string>
+
+    <!-- MainActivity Strings -->
+    <string name="main_title">Motorcycle Parts Shop</string>
+    <string name="total_parts">Total Parts: 0</string>
+    <string name="low_stock">Low Stock: 0</string>
+    <string name="btn_inventory">📦 Manage Inventory</string>
+    <string name="btn_billing">🧾 Create Bill</string>
+    <string name="btn_history">📋 Transaction History</string>
+
+    <!-- InventoryActivity Strings -->
+    <string name="inventory_title">Inventory Management</string>
+    <string name="search_hint">Search by name, category, or brand...</string>
+    <string name="btn_add_part">➕ Add New Part</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_delete">Delete</string>
+
+    <!-- BillingActivity Strings -->
+    <string name="billing_title">Create Bill</string>
+    <string name="bill_number">Bill #0</string>
+    <string name="search_part_hint">Enter part name...</string>
+    <string name="quantity_hint">Quantity</string>
+    <string name="btn_add_to_bill">➕ Add to Bill</string>
+    <string name="bill_items_label">Bill Items:</string>
+    <string name="total_label">Total: Rs. 0.00</string>
+    <string name="btn_save_bill">💾 Save Bill</string>
+    <string name="btn_clear_bill">🗑️ Clear</string>
+    <string name="btn_remove_item">Remove</string>
+
+    <!-- TransactionHistoryActivity Strings -->
+    <string name="history_title">Transaction History</string>
+    <string name="bill_label">Bill: #</string>
+    <string name="date_label">Date: </string>
+    <string name="items_label">Items: </string>
+
+    <!-- Dialog Strings -->
+    <string name="dialog_add_part_title">Add New Part</string>
+    <string name="part_name_hint">Part Name</string>
+    <string name="category_hint">Category (e.g., Engine, Body, Wheels)</string>
+    <string name="brand_hint">Brand Name</string>
+    <string name="cost_price_hint">Cost Price (Rs.)</string>
+    <string name="wholesale_price_hint">Wholesale Price (Rs.)</string>
+    <string name="initial_quantity_hint">Initial Quantity</string>
+    <string name="reorder_level_hint">Reorder Level (Alert when stock falls below this)</string>
+    <string name="btn_add">Add</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Toast Messages -->
+    <string name="toast_part_added">Part added successfully</string>
+    <string name="toast_part_deleted">Part deleted</string>
+    <string name="toast_fill_all_fields">Please fill all fields</string>
+    <string name="toast_part_not_found">Part not found</string>
+    <string name="toast_invalid_quantity">Invalid quantity</string>
+    <string name="toast_quantity_must_be_greater">Quantity must be greater than 0</string>
+    <string name="toast_insufficient_stock">Only %d units available</string>
+    <string name="toast_added_to_bill">Added to bill</string>
+    <string name="toast_enter_part_and_qty">Enter part name and quantity</string>
+    <string name="toast_add_items_first">Add items to bill first</string>
+    <string name="toast_bill_saved">Bill saved successfully</string>
+    <string name="toast_failed_load_parts">Failed to load parts</string>
+    <string name="toast_failed_load_transactions">Failed to load transactions</string>
+    <string name="toast_edit_coming_soon">Edit feature coming soon</string>
+
+    <!-- Item Display Strings -->
+    <string name="category_format">Category: %s</string>
+    <string name="brand_format">Brand: %s</string>
+    <string name="price_format">Price: Rs. %s</string>
+    <string name="stock_format">Stock: %d</string>
+    <string name="total_format">Total: Rs. %.2f</string>
+
+
+</resources>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f5f5f5"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Motorcycle Parts Shop"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="#333"
+            android:layout_marginBottom="24dp"
+            android:gravity="center" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:background="#fff"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp"
+            android:elevation="4dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tv_total_parts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Total Parts: 0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#0066cc" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tv_low_stock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Low Stock: 0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#ff0000" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_billing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create Bill"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="#28a745"
+            android:textColor="#fff" />
+
+        <Button
+            android:id="@+id/btn_inventory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Manage Inventory"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="#0066cc"
+            android:textColor="#fff" />
+
+        <Button
+            android:id="@+id/btn_sales_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📊 Sales History"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="#0066cc"
+            android:textColor="#fff" />
+
+        <Button
+            android:id="@+id/btn_daily_report"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="💰 Daily Report"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="#ff9800"
+            android:textColor="#fff" />
+
+        <Button
+            android:id="@+id/btn_upload_bill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Upload Supplier Bill"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="#ff9800"
+            android:textColor="#fff" />
+
+        <Button
+            android:id="@+id/btn_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Transaction History"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="#6c757d"
+            android:textColor="#fff" />
+
+        <Button
+            android:id="@+id/btn_view_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bill Added History"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:background="#6c757d"
+            android:textColor="#fff" />
+
+    </LinearLayout>
+
+</ScrollView>

@@ -1,0 +1,98 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/et_part_name"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Part Name"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="text"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <EditText
+        android:id="@+id/et_category"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Category"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="text"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <EditText
+        android:id="@+id/et_brand"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Brand"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="text"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <EditText
+        android:id="@+id/et_cost_price"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Cost Price"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="numberDecimal"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <EditText
+        android:id="@+id/et_wholesale_price"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Wholesale Price"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="numberDecimal"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <EditText
+        android:id="@+id/et_quantity"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Quantity"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="number"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <EditText
+        android:id="@+id/et_reorder_level"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Reorder Level"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:inputType="number"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+</LinearLayout>

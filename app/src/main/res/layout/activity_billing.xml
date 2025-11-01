@@ -1,0 +1,153 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#f5f5f5">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Create Bill"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:layout_marginBottom="12dp"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/tv_bill_number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Bill #0"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:padding="12dp" />
+
+    <AutoCompleteTextView
+        android:id="@+id/et_search_part"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Enter part name"
+        android:padding="12dp"
+        android:layout_marginBottom="8dp"
+        android:background="#fff"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999"
+        android:dropDownHeight="200dp" />
+
+    <EditText
+        android:id="@+id/et_quantity_input"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Quantity"
+        android:inputType="number"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#fff"
+        android:textSize="14sp"
+        android:textColor="#000000"
+        android:textColorHint="#999999" />
+
+    <Button
+        android:id="@+id/btn_add_to_bill"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add to Bill"
+        android:textSize="16sp"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="#0066cc"
+        android:textColor="#ffffff" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Bill Items"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:layout_marginBottom="8dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_bill_items"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:id="@+id/tv_total"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total: Rs. 0.00"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#ffffff"
+        android:background="#28a745"
+        android:padding="14dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="right" />
+
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <Button
+            android:id="@+id/btn_generate_bill"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Save Bill"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:layout_marginEnd="4dp"
+            android:background="#28a745"
+            android:textColor="#ffffff" />
+
+        <Button
+            android:id="@+id/btn_save_pdf"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="PDF"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:layout_marginEnd="4dp"
+            android:background="#007bff"
+            android:textColor="#ffffff" />
+
+        <Button
+            android:id="@+id/btn_share_bill"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Share"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:layout_marginEnd="4dp"
+            android:background="#17a2b8"
+            android:textColor="#ffffff" />
+
+        <Button
+            android:id="@+id/btn_clear_bill"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Clear"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="#6c757d"
+            android:textColor="#ffffff" />
+
+    </LinearLayout>
+
+</LinearLayout>
