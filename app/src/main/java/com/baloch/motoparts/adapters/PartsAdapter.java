@@ -5,9 +5,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.baloch.motoparts.R;
@@ -52,13 +54,70 @@ public class PartsAdapter extends RecyclerView.Adapter<PartsAdapter.ViewHolder> 
             holder.tvQuantity.setTextColor(0xFF666666);
         }
 
-        // Edit button click listener
-        holder.btnEdit.setOnClickListener(v -> {
-            Toast.makeText(context, "Edit feature coming soon", Toast.LENGTH_SHORT).show();
-        });
+        // Edit button click listener - NOW FUNCTIONAL
+        holder.btnEdit.setOnClickListener(v -> showEditDialog(part));
 
         // Delete button click listener
-        holder.btnDelete.setOnClickListener(v -> deletePart(part));
+        holder.btnDelete.setOnClickListener(v -> {
+            new AlertDialog.Builder(context)
+                    .setTitle("Delete Part")
+                    .setMessage("Are you sure you want to delete " + part.getName() + "?")
+                    .setPositiveButton("Delete", (dialog, which) -> deletePart(part))
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
+    }
+
+    /**
+     * Show a dialog to edit part details and increase stock
+     */
+    private void showEditDialog(Part part) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("Edit Part Details");
+
+        // Inflate your existing dialog_add_part layout
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_add_part, null);
+
+        EditText etName = view.findViewById(R.id.et_part_name);
+        EditText etCategory = view.findViewById(R.id.et_category);
+        EditText etBrand = view.findViewById(R.id.et_brand);
+        EditText etCostPrice = view.findViewById(R.id.et_cost_price);
+        EditText etWholesalePrice = view.findViewById(R.id.et_wholesale_price);
+        EditText etQuantity = view.findViewById(R.id.et_quantity);
+        EditText etReorderLevel = view.findViewById(R.id.et_reorder_level);
+
+        // Pre-fill the data
+        etName.setText(part.getName());
+        etCategory.setText(part.getCategory());
+        etBrand.setText(part.getBrand());
+        etCostPrice.setText(String.valueOf(part.getCostPrice()));
+        etWholesalePrice.setText(String.valueOf(part.getWholesalePrice()));
+        etQuantity.setText(String.valueOf(part.getQuantity()));
+        etReorderLevel.setText(String.valueOf(part.getReorderLevel()));
+
+        builder.setView(view)
+                .setPositiveButton("Update", (dialog, id) -> {
+                    try {
+                        // Create a updated part object
+                        part.setName(etName.getText().toString().trim());
+                        part.setCategory(etCategory.getText().toString().trim());
+                        part.setBrand(etBrand.getText().toString().trim());
+                        part.setCostPrice(Double.parseDouble(etCostPrice.getText().toString()));
+                        part.setWholesalePrice(Double.parseDouble(etWholesalePrice.getText().toString()));
+                        part.setQuantity(Integer.parseInt(etQuantity.getText().toString()));
+                        part.setReorderLevel(Integer.parseInt(etReorderLevel.getText().toString()));
+
+                        // Save updated part back to Firebase
+                        mDatabase.child("parts").child(part.getPartId()).setValue(part)
+                                .addOnSuccessListener(aVoid -> Toast.makeText(context, "Inventory updated", Toast.LENGTH_SHORT).show())
+                                .addOnFailureListener(e -> Toast.makeText(context, "Update failed", Toast.LENGTH_SHORT).show());
+
+                    } catch (Exception e) {
+                        Toast.makeText(context, "Error: Invalid data entered", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     @Override
@@ -66,25 +125,16 @@ public class PartsAdapter extends RecyclerView.Adapter<PartsAdapter.ViewHolder> 
         return parts.size();
     }
 
-    /**
-     * Update the list when filtering
-     */
     public void updateList(List<Part> newList) {
         this.parts = newList;
         notifyDataSetChanged();
     }
 
-    /**
-     * Delete part from Firebase
-     */
     private void deletePart(Part part) {
         mDatabase.child("parts").child(part.getPartId()).removeValue();
         Toast.makeText(context, "Part deleted", Toast.LENGTH_SHORT).show();
     }
 
-    /**
-     * ViewHolder class for RecyclerView
-     */
     public static class ViewHolder extends RecyclerView.ViewHolder {
         public TextView tvName, tvCategory, tvBrand, tvPrice, tvQuantity;
         public Button btnEdit, btnDelete;

@@ -10,15 +10,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.baloch.motoparts.adapters.BillAdapter;
 import com.baloch.motoparts.models.BillItem;
 import com.baloch.motoparts.models.Part;
-import com.baloch.motoparts.utils.BillingUtils;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -33,8 +30,6 @@ import java.util.Locale;
 
 public class BillingActivity extends AppCompatActivity {
 
-    private static final int PERMISSION_CODE = 100;
-
     private DatabaseReference mDatabase;
     private AutoCompleteTextView etSearchPart;
     private EditText etQuantityInput;
@@ -46,17 +41,14 @@ public class BillingActivity extends AppCompatActivity {
     private List<Part> allParts;
     private ArrayAdapter<String> partAdapter;
 
-    // Shop details
-    private static final String SHOP_NAME = "Motorcycle Parts Shop";
-    private static final String SHOP_PHONE = "03001234567";
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_billing);
 
-        // Check permission for saving PDF
-        checkStoragePermission();
+        /* PDF and Share permissions/storage logic commented out
+           checkStoragePermission();
+        */
 
         // Initialize Firebase Database
         mDatabase = FirebaseDatabase.getInstance("https://motoparts-5ec75-default-rtdb.asia-southeast1.firebasedatabase.app").getReference();
@@ -68,7 +60,7 @@ public class BillingActivity extends AppCompatActivity {
         tvTotal = findViewById(R.id.tv_total);
         tvBillNumber = findViewById(R.id.tv_bill_number);
         btnAddToBill = findViewById(R.id.btn_add_to_bill);
-        btnGenerateBill = findViewById(R.id.btn_generate_bill);
+        btnGenerateBill = findViewById(R.id.btn_generate_bill); // This acts as "Save/Process Bill"
         btnClearBill = findViewById(R.id.btn_clear_bill);
 
         // Initialize lists
@@ -94,35 +86,20 @@ public class BillingActivity extends AppCompatActivity {
 
         // Button click listeners
         btnAddToBill.setOnClickListener(v -> addPartToBill());
+
+        // SAVE BILL BUTTON
         btnGenerateBill.setOnClickListener(v -> openPrintBill());
+
+        // CLEAR BUTTON
         btnClearBill.setOnClickListener(v -> clearBill());
     }
 
-    // ===================== PERMISSION HANDLING =====================
-
-    private void checkStoragePermission() {
-        if (ContextCompat.checkSelfPermission(
-                this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                == android.content.pm.PackageManager.PERMISSION_DENIED) {
-            ActivityCompat.requestPermissions(
-                    this,
-                    new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    PERMISSION_CODE
-            );
-        }
-    }
-
+    // ===================== PERMISSION HANDLING REMOVED =====================
+    /*
+    private void checkStoragePermission() { ... }
     @Override
-    public void onRequestPermissionsResult(
-            int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == PERMISSION_CODE) {
-            if (grantResults.length > 0 &&
-                    grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Permission granted", Toast.LENGTH_SHORT).show();
-            }
-        }
-    }
+    public void onRequestPermissionsResult(...) { ... }
+    */
 
     // ===================== MAIN BILLING LOGIC =====================
 
@@ -192,7 +169,6 @@ public class BillingActivity extends AppCompatActivity {
 
                     etSearchPart.setText("");
                     etQuantityInput.setText("");
-                    Toast.makeText(this, "Added to bill", Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
@@ -203,32 +179,24 @@ public class BillingActivity extends AppCompatActivity {
         }
     }
 
+    // Logic to move to the next screen to save/process the transaction
     private void openPrintBill() {
         if (billItems.isEmpty()) {
             Toast.makeText(this, "Add items to bill first", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Create intent to open PrintBillActivity
         Intent intent = new Intent(BillingActivity.this, PrintBillActivity.class);
-
-        // Pass bill items and bill number
         intent.putExtra("bill_items", new ArrayList<>(billItems));
         intent.putExtra("bill_number", tvBillNumber.getText().toString());
-
         startActivity(intent);
     }
 
-    private double calculateTotal() {
+    private void updateTotal() {
         double total = 0;
         for (BillItem item : billItems) {
             total += item.getFinalTotal();
         }
-        return total;
-    }
-
-    private void updateTotal() {
-        double total = calculateTotal();
         tvTotal.setText("Total: Rs. " + String.format(Locale.US, "%.2f", total));
     }
 
@@ -239,30 +207,11 @@ public class BillingActivity extends AppCompatActivity {
         tvBillNumber.setText("Bill #" + billNum);
     }
 
-    private void updateInventory() {
-        for (final BillItem item : billItems) {
-            mDatabase.child("parts").child(item.getPartId())
-                    .addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(DataSnapshot snapshot) {
-                            Part part = snapshot.getValue(Part.class);
-                            if (part != null) {
-                                part.setQuantity(part.getQuantity() - item.getQuantity());
-                                mDatabase.child("parts").child(item.getPartId()).setValue(part);
-                            }
-                        }
-
-                        @Override
-                        public void onCancelled(DatabaseError error) {
-                        }
-                    });
-        }
-    }
-
     private void clearBill() {
         billItems.clear();
         billAdapter.notifyDataSetChanged();
         generateBillNumber();
         tvTotal.setText("Total: Rs. 0.00");
+        Toast.makeText(this, "Bill Cleared", Toast.LENGTH_SHORT).show();
     }
 }

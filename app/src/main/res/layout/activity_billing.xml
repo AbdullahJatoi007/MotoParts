@@ -113,29 +113,29 @@
             android:background="#28a745"
             android:textColor="#ffffff" />
 
-        <Button
-            android:id="@+id/btn_save_pdf"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="PDF"
-            android:textSize="14sp"
-            android:padding="12dp"
-            android:layout_marginEnd="4dp"
-            android:background="#007bff"
-            android:textColor="#ffffff" />
+<!--        <Button-->
+<!--            android:id="@+id/btn_save_pdf"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_weight="1"-->
+<!--            android:text="PDF"-->
+<!--            android:textSize="14sp"-->
+<!--            android:padding="12dp"-->
+<!--            android:layout_marginEnd="4dp"-->
+<!--            android:background="#007bff"-->
+<!--            android:textColor="#ffffff" />-->
 
-        <Button
-            android:id="@+id/btn_share_bill"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Share"
-            android:textSize="14sp"
-            android:padding="12dp"
-            android:layout_marginEnd="4dp"
-            android:background="#17a2b8"
-            android:textColor="#ffffff" />
+<!--        <Button-->
+<!--            android:id="@+id/btn_share_bill"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_weight="1"-->
+<!--            android:text="Share"-->
+<!--            android:textSize="14sp"-->
+<!--            android:padding="12dp"-->
+<!--            android:layout_marginEnd="4dp"-->
+<!--            android:background="#17a2b8"-->
+<!--            android:textColor="#ffffff" />-->
 
         <Button
             android:id="@+id/btn_clear_bill"

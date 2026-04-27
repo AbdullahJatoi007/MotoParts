@@ -7,7 +7,9 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.baloch.motoparts.models.Part; // Ensure this points to your Part model
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -19,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private DatabaseReference mDatabase;
     private TextView tvLowStockCount, tvTotalParts;
+    private SwipeRefreshLayout swipeRefreshLayout;
     private Button btnInventory, btnBilling, btnHistory, btnUploadBill, btnViewHistory,
             btnSalesHistory, btnDailyReport;
 
@@ -27,14 +30,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Initialize Firebase Database with correct region URL
         mDatabase = FirebaseDatabase.getInstance("https://motoparts-5ec75-default-rtdb.asia-southeast1.firebasedatabase.app").getReference();
 
-        Log.d(TAG, "Firebase initialized: " + mDatabase);
-
-        // Initialize UI elements
+        swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
         tvLowStockCount = findViewById(R.id.tv_low_stock);
         tvTotalParts = findViewById(R.id.tv_total_parts);
+
+        // Buttons
         btnInventory = findViewById(R.id.btn_inventory);
         btnBilling = findViewById(R.id.btn_billing);
         btnHistory = findViewById(R.id.btn_history);
@@ -43,63 +45,63 @@ public class MainActivity extends AppCompatActivity {
         btnSalesHistory = findViewById(R.id.btn_sales_history);
         btnDailyReport = findViewById(R.id.btn_daily_report);
 
-        // Load dashboard data from Firebase
-        loadDashboardData();
+        swipeRefreshLayout.setOnRefreshListener(this::loadDashboardData);
 
-        // Set button click listeners to navigate to other activities
-        btnInventory.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, InventoryActivity.class)));
-        btnBilling.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, BillingActivity.class)));
-        btnHistory.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, TransactionHistoryActivity.class)));
-        btnUploadBill.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, BillUploadActivity.class)));
-        btnViewHistory.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, BillHistoryActivity.class)));
-        btnSalesHistory.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SalesHistoryActivity.class)));
-        btnDailyReport.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, DailyReportActivity.class)));
-        tvLowStockCount.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, LowStockActivity.class)));
+        // Navigation Listeners
+        btnInventory.setOnClickListener(v -> startActivity(new Intent(this, InventoryActivity.class)));
+        btnBilling.setOnClickListener(v -> startActivity(new Intent(this, BillingActivity.class)));
+        btnHistory.setOnClickListener(v -> startActivity(new Intent(this, TransactionHistoryActivity.class)));
+        btnUploadBill.setOnClickListener(v -> startActivity(new Intent(this, BillUploadActivity.class)));
+        btnViewHistory.setOnClickListener(v -> startActivity(new Intent(this, BillHistoryActivity.class)));
+        btnSalesHistory.setOnClickListener(v -> startActivity(new Intent(this, SalesHistoryActivity.class)));
+        btnDailyReport.setOnClickListener(v -> startActivity(new Intent(this, DailyReportActivity.class)));
+        tvLowStockCount.setOnClickListener(v -> startActivity(new Intent(this, LowStockActivity.class)));
     }
 
-    /**
-     * Load dashboard data from Firebase
-     * Shows total parts count and low stock items count
-     */
-    private void loadDashboardData() {
-        Log.d(TAG, "loadDashboardData called");
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // This forces the dashboard to refresh every time you return to this screen
+        loadDashboardData();
+    }
 
+    private void loadDashboardData() {
         mDatabase.child("parts").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
-                Log.d(TAG, "onDataChange called");
-                Log.d(TAG, "Snapshot exists: " + snapshot.exists());
-                Log.d(TAG, "Children count: " + snapshot.getChildrenCount());
-
                 int totalParts = 0;
                 int lowStockCount = 0;
 
-                // Loop through all parts in Firebase
                 for (DataSnapshot partSnapshot : snapshot.getChildren()) {
-                    Log.d(TAG, "Processing part: " + partSnapshot.getKey());
-
-                    com.baloch.motoparts.models.Part part = partSnapshot.getValue(com.baloch.motoparts.models.Part.class);
+                    Part part = partSnapshot.getValue(Part.class);
                     if (part != null) {
                         totalParts++;
-                        Log.d(TAG, "Part: " + part.getName() + ", Quantity: " + part.getQuantity() + ", ReorderLevel: " + part.getReorderLevel());
-
-                        // If quantity is less than or equal to reorder level, count as low stock
-                        if (part.getQuantity() <= part.getReorderLevel()) {
+                        // If reorder level is 0, we assume a default of 5 for safety
+                        int limit = part.getReorderLevel() > 0 ? part.getReorderLevel() : 5;
+                        if (part.getQuantity() <= limit) {
                             lowStockCount++;
                         }
                     }
                 }
 
-                Log.d(TAG, "Total Parts: " + totalParts + ", Low Stock: " + lowStockCount);
-
-                // Update UI with counts
-                tvTotalParts.setText("Total Parts: " + totalParts);
-                tvLowStockCount.setText("Low Stock: " + lowStockCount);
+                // Update UI on the main thread
+                final int finalTotal = totalParts;
+                final int finalLow = lowStockCount;
+                runOnUiThread(() -> {
+                    tvTotalParts.setText("Total Parts: " + finalTotal);
+                    tvLowStockCount.setText("Low Stock: " + finalLow);
+                    if (swipeRefreshLayout.isRefreshing()) {
+                        swipeRefreshLayout.setRefreshing(false);
+                    }
+                });
             }
 
             @Override
             public void onCancelled(DatabaseError error) {
-                Log.e(TAG, "Database error: " + error.getMessage());
+                if (swipeRefreshLayout.isRefreshing()) {
+                    swipeRefreshLayout.setRefreshing(false);
+                }
+                Log.e(TAG, "Firebase Error: " + error.getMessage());
             }
         });
     }

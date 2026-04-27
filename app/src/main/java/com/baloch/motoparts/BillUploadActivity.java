@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.view.View; // Added
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -46,7 +47,7 @@ public class BillUploadActivity extends AppCompatActivity {
     private static final int CAMERA_REQUEST = 3;
 
     private ImageView ivBillImage;
-    private Button btnPickImage, btnPickPDF, btnCameraScan, btnProcessBill, btnAddItem;
+    private Button btnPickImage, btnPickPDF, btnCameraScan, btnProcessBill, btnAddItem, btnClearFile; // Added btnClearFile
     private EditText etPartName, etQuantity, etCostPrice, etBrand, etCategory;
     private RecyclerView rvBillItems;
     private TextView tvBillStatus;
@@ -71,6 +72,7 @@ public class BillUploadActivity extends AppCompatActivity {
         btnCameraScan = findViewById(R.id.btn_camera_scan);
         btnProcessBill = findViewById(R.id.btn_process_bill);
         btnAddItem = findViewById(R.id.btn_add_item);
+        btnClearFile = findViewById(R.id.btn_clear_file); // Initialize the X button
 
         etPartName = findViewById(R.id.et_part_name);
         etQuantity = findViewById(R.id.et_quantity);
@@ -86,7 +88,6 @@ public class BillUploadActivity extends AppCompatActivity {
         rvBillItems.setLayoutManager(new LinearLayoutManager(this));
         rvBillItems.setAdapter(uploadBillAdapter);
 
-        // Initialize OCR Helper
         ocrHelper = new BillImageOCRHelper(this);
 
         btnPickImage.setOnClickListener(v -> pickImageFile());
@@ -94,11 +95,28 @@ public class BillUploadActivity extends AppCompatActivity {
         btnCameraScan.setOnClickListener(v -> openCamera());
         btnAddItem.setOnClickListener(v -> addItemManually());
         btnProcessBill.setOnClickListener(v -> processBill());
+
+        // Listener for the Cross (Clear) button
+        btnClearFile.setOnClickListener(v -> clearBillSelection());
     }
+
+    /**
+     * Logic to clear the selected image/PDF and associated data
+     */
+    private void clearBillSelection() {
+        ivBillImage.setImageResource(0);
+        selectedFileUri = null;
+        currentBillName = "";
+        uploadBillItems.clear();
+        uploadBillAdapter.notifyDataSetChanged();
+        tvBillStatus.setText("Ready to upload");
+        btnClearFile.setVisibility(View.GONE); // Hide the X button
+        Toast.makeText(this, "Cleared", Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-
         if (requestCode == PermissionsHelper.CAMERA_PERMISSION_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 openCamera();
@@ -154,7 +172,6 @@ public class BillUploadActivity extends AppCompatActivity {
         try {
             int qty = Integer.parseInt(quantityStr);
             double price = Double.parseDouble(costPriceStr);
-
             if (qty <= 0 || price <= 0) {
                 Toast.makeText(this, "Quantity and price must be greater than 0", Toast.LENGTH_SHORT).show();
                 return;
@@ -167,10 +184,7 @@ public class BillUploadActivity extends AppCompatActivity {
             etPartName.setText("");
             etQuantity.setText("");
             etCostPrice.setText("");
-
             tvBillStatus.setText("Items added: " + uploadBillItems.size());
-            Toast.makeText(this, "Item added: " + partName, Toast.LENGTH_SHORT).show();
-
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Invalid quantity or price", Toast.LENGTH_SHORT).show();
         }
@@ -181,21 +195,23 @@ public class BillUploadActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (resultCode == RESULT_OK && data != null) {
+            // Show cross button whenever a file is successfully picked
+            btnClearFile.setVisibility(View.VISIBLE);
+
             if (requestCode == PICK_IMAGE_REQUEST) {
                 selectedFileUri = data.getData();
                 ivBillImage.setImageURI(selectedFileUri);
                 tvBillStatus.setText("Extracting text from image...");
                 extractTextFromImage(selectedFileUri);
-                Toast.makeText(this, "Bill image selected. Processing...", Toast.LENGTH_SHORT).show();
 
             } else if (requestCode == PICK_PDF_REQUEST) {
                 selectedFileUri = data.getData();
                 if (selectedFileUri != null) {
                     currentBillName = "Bill_" + System.currentTimeMillis();
                     tvBillStatus.setText("Extracting PDF...");
+                    // Note: You might want to show a PDF icon in ivBillImage here
+                    ivBillImage.setImageResource(android.R.drawable.picture_frame);
                     extractPdfItems(selectedFileUri);
-                } else {
-                    Toast.makeText(this, "Failed to select PDF", Toast.LENGTH_SHORT).show();
                 }
 
             } else if (requestCode == CAMERA_REQUEST) {
@@ -204,48 +220,37 @@ public class BillUploadActivity extends AppCompatActivity {
                     ivBillImage.setImageBitmap(photoBitmap);
                     tvBillStatus.setText("Extracting text from camera photo...");
                     extractTextFromBitmap(photoBitmap);
-                    Toast.makeText(this, "Bill photo captured. Processing...", Toast.LENGTH_SHORT).show();
                 }
             }
         }
     }
 
-    /**
-     * Extract text from selected image using OCR
-     */
     private void extractTextFromImage(Uri imageUri) {
         ocrHelper.extractTextFromImage(imageUri, new BillImageOCRHelper.OCRCallback() {
             @Override
             public void onOCRSuccess(String extractedText) {
                 parseAndAddItems(extractedText);
-                tvBillStatus.setText("✓ Image extracted: " + uploadBillItems.size() + " items found - Edit as needed");
-                Toast.makeText(BillUploadActivity.this, "Extracted " + uploadBillItems.size() + " items", Toast.LENGTH_SHORT).show();
+                tvBillStatus.setText("✓ Image extracted: " + uploadBillItems.size() + " items found");
             }
 
             @Override
             public void onOCRError(String errorMessage) {
                 tvBillStatus.setText("Error: " + errorMessage);
-                Toast.makeText(BillUploadActivity.this, "Error: " + errorMessage, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    /**
-     * Extract text from camera bitmap using OCR
-     */
     private void extractTextFromBitmap(Bitmap bitmap) {
         ocrHelper.extractTextFromBitmap(bitmap, new BillImageOCRHelper.OCRCallback() {
             @Override
             public void onOCRSuccess(String extractedText) {
                 parseAndAddItems(extractedText);
-                tvBillStatus.setText("✓ Camera photo extracted: " + uploadBillItems.size() + " items found - Edit as needed");
-                Toast.makeText(BillUploadActivity.this, "Extracted " + uploadBillItems.size() + " items", Toast.LENGTH_SHORT).show();
+                tvBillStatus.setText("✓ Photo extracted: " + uploadBillItems.size() + " items found");
             }
 
             @Override
             public void onOCRError(String errorMessage) {
                 tvBillStatus.setText("Error: " + errorMessage);
-                Toast.makeText(BillUploadActivity.this, "Error: " + errorMessage, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -255,76 +260,47 @@ public class BillUploadActivity extends AppCompatActivity {
             InputStream inputStream = getContentResolver().openInputStream(pdfUri);
             PdfReader reader = new PdfReader(inputStream);
             PdfDocument pdfDoc = new PdfDocument(reader);
-
             StringBuilder fullText = new StringBuilder();
-
             for (int i = 1; i <= pdfDoc.getNumberOfPages(); i++) {
-                String pageText = PdfTextExtractor.getTextFromPage(pdfDoc.getPage(i));
-                fullText.append(pageText).append("\n");
+                fullText.append(PdfTextExtractor.getTextFromPage(pdfDoc.getPage(i))).append("\n");
             }
-
             pdfDoc.close();
             reader.close();
             inputStream.close();
-
             parseAndAddItems(fullText.toString());
-            tvBillStatus.setText("✓ PDF extracted: " + uploadBillItems.size() + " items found - Edit as needed");
-            Toast.makeText(this, "Extracted " + uploadBillItems.size() + " items", Toast.LENGTH_SHORT).show();
-
+            tvBillStatus.setText("✓ PDF extracted: " + uploadBillItems.size() + " items found");
         } catch (Exception e) {
             tvBillStatus.setText("Error: " + e.getMessage());
-            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 
     private void parseAndAddItems(String text) {
         String[] lines = text.split("\n");
         Pattern numberPattern = Pattern.compile("\\d+(\\.\\d{1,2})?");
-
         for (String line : lines) {
             line = line.trim();
-
             if (line.isEmpty() || line.length() < 5) continue;
-
             String lowerLine = line.toLowerCase();
-            if (lowerLine.contains("description") || lowerLine.contains("total") ||
-                    lowerLine.contains("invoice") || lowerLine.contains("discount") ||
-                    lowerLine.contains("sub total") || lowerLine.contains("qty") ||
-                    lowerLine.contains("unit") || lowerLine.contains("code") ||
-                    lowerLine.contains("amount") || lowerLine.contains("sale")) {
+            if (lowerLine.contains("total") || lowerLine.contains("invoice") || lowerLine.contains("qty"))
                 continue;
-            }
 
             try {
                 Matcher matcher = numberPattern.matcher(line);
                 List<Double> numbers = new ArrayList<>();
-
                 while (matcher.find()) {
                     numbers.add(Double.parseDouble(matcher.group()));
                 }
 
                 if (numbers.size() >= 2) {
                     String partName = line.replaceAll("\\d+(\\.\\d{1,2})?\\s*", " ").trim();
-                    partName = partName.replaceAll("\\s+", " ");
-
-                    if (partName.length() < 2 || partName.contains("FOC")) continue;
-
                     int quantity = (int) Math.round(numbers.get(0));
                     double costPrice = numbers.get(1);
+                    if (costPrice < 10 || quantity <= 0) continue;
 
-                    if (costPrice < 10) continue;
-
-                    if (quantity <= 0 || costPrice <= 0 || quantity > 10000) continue;
-
-                    String brand = "Unknown";
-                    String category = "General";
-
-                    UploadBillItem item = new UploadBillItem(partName, quantity, costPrice, category, brand);
-                    uploadBillItems.add(item);
+                    uploadBillItems.add(new UploadBillItem(partName, quantity, costPrice, "General", "Unknown"));
                     uploadBillAdapter.notifyDataSetChanged();
                 }
-            } catch (Exception e) {
-                // Skip invalid lines
+            } catch (Exception ignored) {
             }
         }
     }
@@ -334,7 +310,6 @@ public class BillUploadActivity extends AppCompatActivity {
             Toast.makeText(this, "Add items to bill first", Toast.LENGTH_SHORT).show();
             return;
         }
-
         tvBillStatus.setText("Processing...");
         updateInventoryFromBill();
     }
@@ -343,54 +318,35 @@ public class BillUploadActivity extends AppCompatActivity {
         mDatabase.child("parts").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
-                int itemsUpdated = 0;
-                int itemsCreated = 0;
-
+                int itemsUpdated = 0, itemsCreated = 0;
                 for (UploadBillItem uploadItem : uploadBillItems) {
                     boolean partFound = false;
-
                     for (DataSnapshot partSnapshot : snapshot.getChildren()) {
                         Part existingPart = partSnapshot.getValue(Part.class);
-
                         if (existingPart != null && existingPart.getName() != null &&
-                                existingPart.getBrand() != null && existingPart.getCategory() != null) {
-
-                            if (existingPart.getName().equalsIgnoreCase(uploadItem.getPartName()) &&
-                                    existingPart.getBrand().equalsIgnoreCase(uploadItem.getBrand()) &&
-                                    existingPart.getCategory().equalsIgnoreCase(uploadItem.getCategory())) {
-
-                                int newQty = existingPart.getQuantity() + uploadItem.getQuantity();
-                                existingPart.setQuantity(newQty);
-                                existingPart.setCostPrice(uploadItem.getCostPrice());
-                                existingPart.setWholesalePrice(uploadItem.getCostPrice() * 1.3);
-
-                                mDatabase.child("parts").child(partSnapshot.getKey()).setValue(existingPart);
-                                itemsUpdated++;
-                                partFound = true;
-                                break;
-                            }
+                                existingPart.getName().equalsIgnoreCase(uploadItem.getPartName())) {
+                            existingPart.setQuantity(existingPart.getQuantity() + uploadItem.getQuantity());
+                            existingPart.setCostPrice(uploadItem.getCostPrice());
+                            existingPart.setWholesalePrice(uploadItem.getCostPrice() * 1.3);
+                            mDatabase.child("parts").child(partSnapshot.getKey()).setValue(existingPart);
+                            itemsUpdated++;
+                            partFound = true;
+                            break;
                         }
                     }
-
                     if (!partFound) {
                         createNewPart(uploadItem);
                         itemsCreated++;
                     }
                 }
-
                 saveBillRecord(itemsUpdated, itemsCreated);
-
-                String msg = "Updated: " + itemsUpdated + " | Created: " + itemsCreated;
-                tvBillStatus.setText(msg);
-                Toast.makeText(BillUploadActivity.this, msg, Toast.LENGTH_LONG).show();
-
+                Toast.makeText(BillUploadActivity.this, "Inventory Updated Successfully", Toast.LENGTH_LONG).show();
                 clearBill();
             }
 
             @Override
             public void onCancelled(DatabaseError error) {
-                tvBillStatus.setText("✗ Error processing bill");
-                Toast.makeText(BillUploadActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                tvBillStatus.setText("✗ Error");
             }
         });
     }
@@ -398,21 +354,17 @@ public class BillUploadActivity extends AppCompatActivity {
     private void saveBillRecord(int updated, int created) {
         String billId = mDatabase.child("bills").push().getKey();
         String date = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.US).format(new Date());
-
         java.util.Map<String, Object> billData = new java.util.HashMap<>();
         billData.put("billId", billId);
         billData.put("date", date);
         billData.put("itemsUpdated", updated);
         billData.put("itemsCreated", created);
         billData.put("totalItems", uploadBillItems.size());
-        billData.put("billName", currentBillName);
-
-        mDatabase.child("bills").child(billId).setValue(billData);
+        if (billId != null) mDatabase.child("bills").child(billId).setValue(billData);
     }
 
     private void createNewPart(UploadBillItem uploadItem) {
         String partId = mDatabase.child("parts").push().getKey();
-
         Part newPart = new Part();
         newPart.setPartId(partId);
         newPart.setName(uploadItem.getPartName());
@@ -422,8 +374,7 @@ public class BillUploadActivity extends AppCompatActivity {
         newPart.setCostPrice(uploadItem.getCostPrice());
         newPart.setWholesalePrice(uploadItem.getCostPrice() * 1.3);
         newPart.setReorderLevel(5);
-
-        mDatabase.child("parts").child(partId).setValue(newPart);
+        if (partId != null) mDatabase.child("parts").child(partId).setValue(newPart);
     }
 
     private void clearBill() {
@@ -436,15 +387,13 @@ public class BillUploadActivity extends AppCompatActivity {
         etCostPrice.setText("");
         ivBillImage.setImageResource(0);
         selectedFileUri = null;
+        btnClearFile.setVisibility(View.GONE); // Hide X button on full success
         tvBillStatus.setText("Ready to upload new bill");
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Cleanup OCR resources
-        if (ocrHelper != null) {
-            ocrHelper.cleanup();
-        }
+        if (ocrHelper != null) ocrHelper.cleanup();
     }
 }

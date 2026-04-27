@@ -1,5 +1,5 @@
 [versions]
-agp = "8.13.0"
+agp = "9.1.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
@@ -13,6 +13,7 @@ firebaseStorage = "22.0.1"
 playServicesCloudprintVersion = "16.0.0"
 textExtraction = "9.3.0"
 mlkit-text-recognition = "16.0.1"
+swiperefreshlayout = "1.2.0"
 
 [libraries]
 gms-play-services-cloudprint = { module = "com.google.android.gms:play-services-cloudprint", version.ref = "playServicesCloudprintVersion" }
@@ -31,6 +32,7 @@ constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayo
 firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
 firebase-storage = { group = "com.google.firebase", name = "firebase-storage", version.ref = "firebaseStorage" }
 text-extraction = { module = "com.itextpdf:text-extraction", version.ref = "textExtraction" }
+swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
